@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vmagent
+  namespace: monitoring
+  labels:
+    app: vmagent
+spec:
+  type: ClusterIP
+  selector:
+    app: vmagent
+  ports:
+    - name: http
+      port: 8429
+      targetPort: 8429
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vmagent
+  namespace: monitoring
+  labels:
+    app: vmagent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vmagent
+  template:
+    metadata:
+      labels:
+        app: vmagent
+    spec:
+      serviceAccountName: vmagent
+      containers:
+        - name: vmagent
+          image: victoriametrics/vmagent:v1.103.0
+          args:
+            - -promscrape.config=/config/scrape.yml
+            - -remoteWrite.url=http://victoria-metrics.monitoring.svc.cluster.local:8428/api/v1/write
+            - -httpListenAddr=:8429
+          ports:
+            - name: http
+              containerPort: 8429
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8429
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: vmagent-config

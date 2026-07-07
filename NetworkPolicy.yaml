@@ -22,6 +22,13 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: istio-system
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080
   egress:
     # k3s Service CIDR — DNS (kube-dns ClusterIP) и сервисы вроде istiod
     - to:
