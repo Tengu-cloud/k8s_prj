@@ -13,6 +13,11 @@ kubectl apply -f "$ROOT/PDB.yaml"
 kubectl apply -f "$ROOT/NetworkPolicy.yaml"
 kubectl apply -f "$ROOT/Ingress.yaml"
 
+if [ -d "$ROOT/monitoring" ]; then
+  echo "==> Applying monitoring stack"
+  kubectl apply -f "$ROOT/monitoring/"
+fi
+
 if [ -d "$ROOT/mesh" ]; then
   echo "==> Applying mesh policies"
   kubectl apply -f "$ROOT/mesh/"
@@ -24,3 +29,4 @@ kubectl rollout status deployment/http-app -n ourcoolnamespace --timeout=300s
 
 echo "==> Status"
 kubectl -n ourcoolnamespace get pods,svc,ingress,hpa,pdb
+kubectl -n monitoring get pods,svc 2>/dev/null || true

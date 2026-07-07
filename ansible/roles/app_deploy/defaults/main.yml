@@ -11,5 +11,6 @@ app_manifests:
   - NetworkPolicy.yaml
   - Ingress.yaml
 app_mesh_manifests_dir: mesh
+app_monitoring_manifests_dir: monitoring
 k3s_kubeconfig: /etc/rancher/k3s/k3s.yaml
 app_staging_dir: /tmp/k8s_prj-manifests

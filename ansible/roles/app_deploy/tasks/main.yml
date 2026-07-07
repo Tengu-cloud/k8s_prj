@@ -18,6 +18,12 @@
     dest: "{{ app_staging_dir }}/{{ app_mesh_manifests_dir }}/"
     mode: "0644"
 
+- name: Copy monitoring manifests to control plane
+  ansible.builtin.copy:
+    src: "{{ app_project_root }}/{{ app_monitoring_manifests_dir }}/"
+    dest: "{{ app_staging_dir }}/{{ app_monitoring_manifests_dir }}/"
+    mode: "0644"
+
 - name: Apply application manifests
   ansible.builtin.command:
     cmd: k3s kubectl --kubeconfig {{ k3s_kubeconfig }} apply -f {{ app_staging_dir }}/{{ item }}
@@ -30,6 +36,12 @@
     cmd: k3s kubectl --kubeconfig {{ k3s_kubeconfig }} apply -f {{ app_staging_dir }}/{{ app_mesh_manifests_dir }}/
   register: mesh_apply
   changed_when: "'configured' in mesh_apply.stdout or 'created' in mesh_apply.stdout"
+
+- name: Apply monitoring manifests
+  ansible.builtin.command:
+    cmd: k3s kubectl --kubeconfig {{ k3s_kubeconfig }} apply -f {{ app_staging_dir }}/{{ app_monitoring_manifests_dir }}/
+  register: monitoring_apply
+  changed_when: "'configured' in monitoring_apply.stdout or 'created' in monitoring_apply.stdout"
 
 - name: Restart deployment to inject sidecar
   ansible.builtin.command:

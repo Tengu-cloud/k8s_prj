@@ -13,6 +13,10 @@ spec:
       labels:
         app: http-app
         version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
     spec:
       affinity:
         podAntiAffinity:
@@ -31,7 +35,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: http-app
-          image: naraka24e1/http-app:1.0
+          image: naraka24e1/http-app:1.1
           ports:
             - containerPort: 8080
           resources:
